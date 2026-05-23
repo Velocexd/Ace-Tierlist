@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ace Tiers</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <img src="images/logo.png" onerror="this.style.display='none'" alt="">
+    <span style="color:#a855f7">Ace</span><span style="color:#fff">Tiers</span>
+  </div>
+  <div class="nav-links">
+    <a href="#" class="active" onclick="showPage('home',this)">🏠 Home</a>
+    <a href="#" onclick="showPage('tierlist',this)">🏆 Tier List</a>
+    <a href="#" onclick="showPage('testers',this)">👥 Testers</a>
+    <a href="#" onclick="showPage('about',this)">ℹ️ About</a>
+  </div>
+  <div class="nav-right">
+    <input class="search-box" type="text" placeholder="Search player..." id="searchInput" oninput="handleSearch(this.value)">
+    <button class="btn-outline" onclick="applyForTesting()" style="padding:.4rem 1rem;font-size:.85rem">Apply</button>
+    <button class="btn-discord" id="discordBtn" onclick="openDiscord()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.033.055a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+      Discord
+    </button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h1>Ace <span style="color:var(--accent2)">Tiers</span></h1>
+    <p>The #1 Competitive Minecraft Tierlist</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="showPage('tierlist',null)">🏆 View Tier List</button>
+      <button class="btn-outline" onclick="applyForTesting()">Apply for Testing</button>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-bottom:1rem">
+    <p style="color:var(--muted);font-size:.9rem">Click A Mode To Open Its Tier Page.</p>
+  </div>
+  <div class="modes-grid" id="modesGrid"></div>
+</div>
+
+<!-- TIER LIST PAGE -->
+<div class="page" id="page-tierlist">
+  <div class="rankings-header">
+    <h2 id="tierlistTitle">Crystal PvP</h2>
+    <div class="live-badge"><div class="live-dot"></div> Live Ranking Feed</div>
+  </div>
+  <div class="tier-tabs" id="tierTabs"></div>
+  <div class="tier-columns" id="tierColumns"></div>
+</div>
+
+<!-- RANKINGS PAGE (Overall) -->
+<div class="page" id="page-rankings">
+  <div class="rankings-header">
+    <h2>Overall Rankings</h2>
+    <div class="live-badge"><div class="live-dot"></div> Live Ranking Feed</div>
+  </div>
+  <div class="tier-tabs" id="rankTabs"></div>
+  <div class="rankings-table" id="rankingsTable"></div>
+</div>
+
+<!-- TESTERS PAGE -->
+<div class="page" id="page-testers">
+  <div style="text-align:center;padding:2rem 0 1rem">
+    <h2 style="font-size:2rem;font-weight:800">Ace Tiers <span style="color:var(--accent2)">Testers</span></h2>
+    <p style="color:var(--muted)">Our dedicated testers help ensure game modes are balanced and fair.</p>
+  </div>
+  <div class="testers-stats" id="testersStats"></div>
+  <div class="testers-grid" id="testersGrid"></div>
+</div>
+
+<!-- ABOUT PAGE -->
+<div class="page" id="page-about">
+  <div class="about-hero">
+    <h2>About <span style="color:var(--accent2)">Ace Tiers</span></h2>
+    <p>Built for the competitive Minecraft community</p>
+  </div>
+  <div class="about-cards">
+    <div class="about-card">
+      <h4>🎯 Our Mission</h4>
+      <p>Ace Tiers exists to bring structure, fairness, and recognition to competitive Minecraft PvP. Every skilled player deserves an official rank — tested by certified testers, tracked over time, and visible to the entire community.</p>
+    </div>
+    <div class="about-card">
+      <h4>⚡ Competitive Integrity</h4>
+      <p>All the changes are logged. Players can view their history and appeal decisions. No pay-to-win, no favoritism.</p>
+    </div>
+    <div class="about-card">
+      <h4>🌍 Community First</h4>
+      <p>Built by players, for players. Our testers are community members who earned their roles through skill and dedication.</p>
+    </div>
+    <div class="about-card">
+      <h4>🔄 Continuous Improvement</h4>
+      <p>We regularly update tier criteria to reflect the evolving meta and community standards across all game modes.</p>
+    </div>
+  </div>
+  <div class="stats-row" id="aboutStats"></div>
+  <div class="cta-section">
+    <h3>Ready to get ranked?</h3>
+    <p>Join the community and claim your spot on the global leaderboard.</p>
+    <div class="cta-btns">
+      <button class="btn-primary" onclick="applyForTesting()">Apply for Testing</button>
+      <button class="btn-discord" onclick="openDiscord()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.033.055a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        Join Discord
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYER MODAL -->
+<div class="modal-overlay" id="playerModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="logo">
+        <img src="images/logo.png" onerror="this.style.display='none'" alt="">
+        <span style="color:var(--accent2)">Ace</span><span>Tiers</span>
+      </div>
+      <p>Where the Best Are Ranked</p>
+      <button class="btn-discord" onclick="openDiscord()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.033.055a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        Join Discord
+      </button>
+    </div>
+    <div class="footer-col">
+      <h5>Navigate</h5>
+      <a href="#" onclick="showPage('home',null)">Home</a>
+      <a href="#" onclick="showPage('tierlist',null)">Tier List</a>
+      <a href="#" onclick="applyForTesting()">Apply for Testing</a>
+    </div>
+    <div class="footer-col">
+      <h5>Resources</h5>
+      <a href="#" onclick="showPage('testers',null)">Testers</a>
+      <a href="#" onclick="showPage('about',null)">About</a>
+    </div>
+    <div class="footer-col">
+      <h5>Legal</h5>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>2025 AceTiers. All rights reserved.</span>
+    <span>Built for the competitive Minecraft community.</span>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+const MODE_IMG = {
+  crystal: 'images/netherite-removebg-preview.png',
+  uhc:     'images/uhc.png',
+  diapot:  'images/vanilla.png',
+  nethpot: 'images/diasmp-523efa38.png',
+  smp:     'images/smp-removebg-preview.png',
+  sword:   'images/cart.png',
+  axe:     'images/axe-removebg-preview.png',
+  mace:    'images/mace-removebg-preview.png',
+};
+
+let currentMode = 'crystal';
+
+function getModeIcon(id, size) {
+  const s = size || 32;
+  const src = MODE_IMG[id];
+  if (!src) return '⚔️';
+  return `<img src="${src}" width="${s}" height="${s}" style="object-fit:contain;image-rendering:pixelated" alt="${id}">`;
+}
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (id === 'tierlist') renderTierList(currentMode);
+  if (id === 'testers') renderTesters();
+  if (id === 'about') renderAbout();
+}
+
+function openDiscord() {
+  const s = getSettings();
+  window.open(s.discordLink || 'https://discord.gg/acetiers', '_blank');
+}
+
+function applyForTesting() {
+  const s = getSettings();
+  window.open(s.discordApplyChannel || s.discordLink || 'https://discord.gg/acetiers', '_blank');
+}
+
+// MODES GRID
+function renderModesGrid() {
+  const grid = document.getElementById('modesGrid');
+  grid.innerHTML = MODES.map(m => `
+    <div class="mode-card" onclick="openMode('${m.id}')">
+      <span class="mode-icon">${getModeIcon(m.id, 56)}</span>
+      <span>${m.name}</span>
+    </div>
+  `).join('');
+}
+
+function openMode(id) {
+  currentMode = id;
+  showPage('tierlist', null);
+  renderTierList(id);
+  document.querySelectorAll('.nav-links a').forEach((a,i) => { if(i===1) a.classList.add('active'); else a.classList.remove('active'); });
+}
+
+// TIER LIST
+function renderTierList(modeId) {
+  currentMode = modeId;
+  const mode = MODES.find(m => m.id === modeId);
+  document.getElementById('tierlistTitle').textContent = modeId === 'overall' ? 'Overall' : (mode?.name || '') + ' PvP';
+
+  // Tabs
+  const tabs = document.getElementById('tierTabs');
+  tabs.innerHTML =
+    `<div class="tier-tab ${modeId==='overall'?'active':''}" onclick="renderTierList('overall')">🏆 OVERALL</div>` +
+    MODES.map(m => `<div class="tier-tab ${m.id===modeId?'active':''}" onclick="renderTierList('${m.id}')">
+      <span class="tab-icon">${getModeIcon(m.id, 20)}</span> ${m.name.toUpperCase()}
+    </div>`).join('');
+
+  const players = getPlayers();
+  const cols = document.getElementById('tierColumns');
+
+  if (modeId === 'overall') {
+    // Leaderboard table view
+    const sorted = [...players].sort((a,b) => calcPoints(b) - calcPoints(a));
+    if (!sorted.length) {
+      cols.innerHTML = '<div class="empty-state"><div class="empty-icon">🏆</div><p>No players ranked yet.</p></div>';
+      return;
+    }
+    cols.innerHTML = `<div class="lb-table" style="width:100%">
+      <table style="width:100%">
+        <thead><tr>
+          <th style="width:80px">#</th>
+          <th>PLAYER</th>
+          <th style="width:80px">REGION</th>
+          <th>TIERS</th>
+          <th style="width:80px;text-align:right">POINTS</th>
+        </tr></thead>
+        <tbody>${sorted.map((p,i) => {
+          const rank = i+1;
+          const rankClass = rank===1?'r1':rank===2?'r2':rank===3?'r3':'';
+          const pts = calcPoints(p);
+          return `<tr>
+            <td><div class="lb-rank ${rankClass}">${rank}.<img src="${getSkinUrl(p)}" onerror="this.src='https://mc-heads.net/head/Steve/52'" alt=""></div></td>
+            <td><div class="lb-info" onclick="openPlayerModal('${p.id}')">
+              <div class="lb-name">${p.ign}</div>
+              <div class="lb-sub">📍 ${p.title||'Unranked'} <span style="color:var(--border)">·</span> ${pts} points</div>
+            </div></td>
+            <td><div class="lb-region"><span class="region-tag">${p.region||'AS'}</span></div></td>
+            <td><div class="lb-tiers">${MODES.map(m => {
+              const tier = p.tiers?.[m.id];
+              const color = tier ? TIER_COLORS[tier] : 'var(--border)';
+              return `<div class="lb-tier-icon">
+                <div class="lti-circle" style="border-color:${color}">${getModeIcon(m.id)}</div>
+                <div class="lti-label" style="color:${color}">${tier||'?'}</div>
+              </div>`;
+            }).join('')}</div></td>
+            <td><div class="lb-pts"><span class="lb-pts-badge">${pts}</span></div></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>`;
+  } else {
+    // Mode-specific leaderboard table (same style as overall, filtered + sorted by this mode's tier)
+    const modePlayers = players
+      .filter(p => p.tiers?.[modeId])
+      .sort((a,b) => (TIER_POINTS[b.tiers[modeId]]||0) - (TIER_POINTS[a.tiers[modeId]]||0));
+
+    if (!modePlayers.length) {
+      cols.innerHTML = '<div class="empty-state"><div class="empty-icon">⚔️</div><p>No players ranked in this mode yet.</p></div>';
+      return;
+    }
+    cols.innerHTML = `<div class="lb-table" style="width:100%">
+      <table style="width:100%">
+        <thead><tr>
+          <th style="width:80px">#</th>
+          <th>PLAYER</th>
+          <th style="width:80px">REGION</th>
+          <th style="width:120px">TIER</th>
+        </tr></thead>
+        <tbody>${modePlayers.map((p,i) => {
+          const rank = i+1;
+          const rankClass = rank===1?'r1':rank===2?'r2':rank===3?'r3':'';
+          const tier = p.tiers[modeId];
+          const color = TIER_COLORS[tier];
+          return `<tr>
+            <td><div class="lb-rank ${rankClass}">${rank}.<img src="${getSkinUrl(p)}" onerror="this.src='https://mc-heads.net/head/Steve/52'" alt=""></div></td>
+            <td><div class="lb-info" onclick="openPlayerModal('${p.id}')">
+              <div class="lb-name">${p.ign}</div>
+              <div class="lb-sub">📍 ${p.title||'Unranked'} · ${p.type||'Java'}</div>
+            </div></td>
+            <td><div class="lb-region"><span class="region-tag">${p.region||'AS'}</span></div></td>
+            <td><div style="padding:0 1rem">
+              <span class="tier-badge" style="font-size:.8rem;padding:.3rem .7rem;background:${color}22;color:${color};border:1px solid ${color}66">${tier}</span>
+            </div></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>`;
+  }
+}
+
+function getTopTier(player) {
+  let best = null, bestPts = -1;
+  MODES.forEach(m => {
+    const t = player.tiers?.[m.id];
+    if (t && TIER_POINTS[t] > bestPts) { bestPts = TIER_POINTS[t]; best = t; }
+  });
+  return best;
+}
+
+// TESTERS
+function renderTesters() {
+  const testers = getTesters();
+  const online = testers.filter(t => t.online).length;
+  document.getElementById('testersStats').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${testers.length}</div><div class="stat-label">Total Testers</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--green)">${online}</div><div class="stat-label">Online Now</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--muted)">${testers.length - online}</div><div class="stat-label">Offline</div></div>
+  `;
+  const grid = document.getElementById('testersGrid');
+  if (!testers.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><p>No testers yet.</p></div>';
+    return;
+  }
+  grid.innerHTML = testers.map(t => `
+    <div class="tester-card">
+      <img src="${getSkinUrl(t)}" alt="${t.ign}" onerror="this.src='https://mc-heads.net/head/Steve/64'">
+      <div class="tname">${t.ign}</div>
+      <div class="trole">${t.role || 'Tester'}</div>
+      <div class="tester-modes">
+        ${(t.modes||[]).map(m => `<span class="tester-mode-badge">${m.toUpperCase()}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ABOUT
+function renderAbout() {
+  const players = getPlayers();
+  document.getElementById('aboutStats').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${players.length}</div><div class="stat-label">Players Ranked</div></div>
+    <div class="stat-card"><div class="stat-num">${getTesters().length}</div><div class="stat-label">Testers</div></div>
+    <div class="stat-card"><div class="stat-num">${MODES.length}</div><div class="stat-label">Game Modes</div></div>
+  `;
+}
+
+// PLAYER MODAL
+function openPlayerModal(id) {
+  const players = getPlayers();
+  const p = players.find(x => x.id === id);
+  if (!p) return;
+  const pts = calcPoints(p);
+  const sorted = [...players].sort((a,b) => calcPoints(b) - calcPoints(a));
+  const rank = sorted.findIndex(x => x.id === id) + 1;
+
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-avatar"><img src="${getSkinUrl(p)}" alt="${p.ign}" onerror="this.src='https://mc-heads.net/head/Steve/80'"></div>
+    <div class="modal-name">${p.ign}</div>
+    <div class="modal-title"><span>🎖️ ${p.title || 'Unranked'}</span></div>
+    <div class="modal-region">${p.region || 'AS'} · ${p.type || 'Java'}</div>
+    <div class="modal-section">
+      <div class="modal-section-title">Position</div>
+      <div class="modal-position">🏆 <span style="color:var(--gold)">${rank}.</span> OVERALL <span style="margin-left:auto;color:var(--muted);font-size:.8rem">(${pts} pts)</span></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Tiers</div>
+      <div class="modal-tiers-grid">
+        ${MODES.map(m => {
+          const tier = p.tiers?.[m.id];
+          const color = tier ? TIER_COLORS[tier] : 'var(--muted)';
+          return `<div class="modal-tier-item">
+            <div class="mti-icon">${getModeIcon(m.id)}</div>
+            <div class="mti-tier" style="color:${color}">${tier || '?'}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById('playerModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('playerModal').classList.remove('open');
+}
+
+document.getElementById('playerModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// SEARCH
+function handleSearch(val) {
+  if (!val.trim()) return;
+  const players = getPlayers();
+  const found = players.find(p => p.ign.toLowerCase().includes(val.toLowerCase()));
+  if (found) openPlayerModal(found.id);
+}
+
+document.getElementById('searchInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') handleSearch(this.value);
+});
+
+// INIT
+renderModesGrid();
+renderAbout();
+</script>
+</body>
+</html>

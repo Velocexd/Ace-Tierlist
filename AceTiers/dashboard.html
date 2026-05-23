@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ace Tiers — Dashboard</title>
+<link rel="stylesheet" href="dashboard.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <h2>🔐 Dashboard Login</h2>
+    <p>Ace Tiers Admin Panel</p>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="admin">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-full" onclick="doLogin()">Login</button>
+    <div class="login-err" id="loginErr">Invalid username or password.</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash-layout" id="dashLayout" style="display:none">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><span>Ace</span><span style="color:#fff">Tiers</span></div>
+    <nav class="sidebar-nav">
+      <a class="active" onclick="showPanel('overview',this)">📊 Overview</a>
+      <a onclick="showPanel('players',this)">👤 Players</a>
+      <a onclick="showPanel('testers',this)">🧪 Testers</a>
+      <a onclick="showPanel('admins',this)" id="adminsNavLink">🔑 Admins</a>
+      <a onclick="showPanel('settings',this)">⚙️ Settings</a>
+      <a href="index.html" target="_blank">🌐 View Site</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-user">
+        <div class="su-name" id="sidebarUser">admin</div>
+        <div class="su-role" id="sidebarRole">Full Access</div>
+        <button onclick="doLogout()" style="margin-top:.5rem;background:transparent;border:1px solid var(--border);color:var(--muted);padding:.3rem .6rem;border-radius:6px;cursor:pointer;font-size:.75rem;width:100%">Logout</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+    <!-- OVERVIEW -->
+    <div class="panel active" id="panel-overview">
+      <div class="dash-header"><h1>📊 Overview</h1></div>
+      <div class="stats-grid" id="overviewStats"></div>
+      <div style="color:var(--muted);font-size:.85rem">Welcome to the Ace Tiers admin dashboard. Use the sidebar to manage players, testers, and settings.</div>
+    </div>
+
+    <!-- PLAYERS -->
+    <div class="panel" id="panel-players">
+      <div class="dash-header">
+        <h1>👤 Players</h1>
+        <button class="toggle-form-btn" onclick="toggleForm('playerForm')">+ Add Player</button>
+      </div>
+
+      <div class="add-form" id="playerForm" style="display:none">
+        <h3 id="playerFormTitle">Add Player</h3>
+        <input type="hidden" id="editPlayerId">
+        <div class="form-row">
+          <div class="form-group">
+            <label>IGN (Username)</label>
+            <input type="text" id="pIgn" placeholder="PlayerName">
+          </div>
+          <div class="form-group">
+            <label>Region</label>
+            <select id="pRegion">
+              <option value="AS">AS</option>
+              <option value="EU">EU</option>
+              <option value="NA">NA</option>
+              <option value="SA">SA</option>
+              <option value="OC">OC</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Type</label>
+            <select id="pType">
+              <option value="Java">Java</option>
+              <option value="Bedrock">Bedrock</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Title / Rank Name</label>
+            <input type="text" id="pTitle" placeholder="Combat Cadet">
+          </div>
+          <div class="form-group">
+            <label>Premium Account?</label>
+            <select id="pPremium">
+              <option value="0">No (Cracked)</option>
+              <option value="1">Yes (Premium)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Mineskin URL (optional)</label>
+            <input type="text" id="pSkinUrl" placeholder="https://mineskin.org/...">
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:.5rem">
+          <label>Tiers per Mode</label>
+          <div class="tiers-form-grid" id="tierInputs"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-add" onclick="savePlayer()">Save Player</button>
+          <button class="btn-cancel" onclick="cancelPlayerForm()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="data-table" id="playersTable"></div>
+    </div>
+
+    <!-- TESTERS -->
+    <div class="panel" id="panel-testers">
+      <div class="dash-header">
+        <h1>🧪 Testers</h1>
+        <button class="toggle-form-btn" onclick="toggleForm('testerForm')">+ Add Tester</button>
+      </div>
+
+      <div class="add-form" id="testerForm" style="display:none">
+        <h3 id="testerFormTitle">Add Tester</h3>
+        <input type="hidden" id="editTesterId">
+        <div class="form-row">
+          <div class="form-group">
+            <label>IGN</label>
+            <input type="text" id="tIgn" placeholder="TesterName">
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <input type="text" id="tRole" placeholder="Head Tester">
+          </div>
+          <div class="form-group">
+            <label>Premium Account?</label>
+            <select id="tPremium">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Mineskin URL (optional)</label>
+            <input type="text" id="tSkinUrl" placeholder="https://mineskin.org/...">
+          </div>
+          <div class="form-group">
+            <label>Online Status</label>
+            <select id="tOnline">
+              <option value="0">Offline</option>
+              <option value="1">Online</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Modes (comma separated, e.g. crystal,uhc)</label>
+          <input type="text" id="tModes" placeholder="crystal,uhc,sword">
+        </div>
+        <div class="form-actions">
+          <button class="btn-add" onclick="saveTester()">Save Tester</button>
+          <button class="btn-cancel" onclick="cancelTesterForm()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="data-table" id="testersTable"></div>
+    </div>
+
+    <!-- ADMINS -->
+    <div class="panel" id="panel-admins">
+      <div class="dash-header">
+        <h1>🔑 Admins</h1>
+        <button class="toggle-form-btn" onclick="toggleForm('adminForm')">+ Add Admin</button>
+      </div>
+
+      <div class="add-form" id="adminForm" style="display:none">
+        <h3 id="adminFormTitle">Add Admin</h3>
+        <input type="hidden" id="editAdminIdx">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="aUser" placeholder="username">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="aPass" placeholder="password">
+          </div>
+          <div class="form-group">
+            <label>Access Level</label>
+            <select id="aRole">
+              <option value="full">Full Access</option>
+              <option value="limited">Limited (no Admins panel)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-add" onclick="saveAdmin()">Save Admin</button>
+          <button class="btn-cancel" onclick="cancelAdminForm()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="data-table" id="adminsTable"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="panel" id="panel-settings">
+      <div class="dash-header"><h1>⚙️ Settings</h1></div>
+      <div class="settings-section">
+        <h3>Discord Links</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Discord Server Link</label>
+            <input type="text" id="sDiscord" placeholder="https://discord.gg/...">
+          </div>
+          <div class="form-group">
+            <label>Apply / #request-test Channel Link</label>
+            <input type="text" id="sApply" placeholder="https://discord.gg/...">
+          </div>
+        </div>
+        <button class="btn-add" onclick="saveSettingsForm()">Save Settings</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script>
+let currentAdmin = null;
+
+// AUTH
+function doLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const admins = getAdmins();
+  const found = admins.find(a => a.user === user && a.pass === pass);
+  if (!found) {
+    document.getElementById('loginErr').style.display = 'block';
+    return;
+  }
+  currentAdmin = found;
+  document.getElementById('loginWrap').style.display = 'none';
+  document.getElementById('dashLayout').style.display = 'flex';
+  document.getElementById('sidebarUser').textContent = found.user;
+  document.getElementById('sidebarRole').textContent = found.role === 'full' ? 'Full Access' : 'Limited Access';
+  if (found.role !== 'full') document.getElementById('adminsNavLink').style.display = 'none';
+  initDash();
+}
+
+function doLogout() {
+  currentAdmin = null;
+  document.getElementById('loginWrap').style.display = 'flex';
+  document.getElementById('dashLayout').style.display = 'none';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+// PANELS
+function showPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (id === 'players') renderPlayersTable();
+  if (id === 'testers') renderTestersTable();
+  if (id === 'admins') renderAdminsTable();
+  if (id === 'settings') loadSettings();
+  if (id === 'overview') renderOverview();
+}
+
+function toggleForm(id) {
+  const f = document.getElementById(id);
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+// OVERVIEW
+function renderOverview() {
+  const players = getPlayers(), testers = getTesters(), admins = getAdmins();
+  document.getElementById('overviewStats').innerHTML = `
+    <div class="stat-card"><div class="sn">${players.length}</div><div class="sl">Players</div></div>
+    <div class="stat-card"><div class="sn">${testers.length}</div><div class="sl">Testers</div></div>
+    <div class="stat-card"><div class="sn">${admins.length}</div><div class="sl">Admins</div></div>
+    <div class="stat-card"><div class="sn">${MODES.length}</div><div class="sl">Game Modes</div></div>
+  `;
+}
+
+// PLAYERS
+function buildTierInputs(existing) {
+  document.getElementById('tierInputs').innerHTML = MODES.map(m => `
+    <div class="tier-select-item">
+      <label>${m.name}</label>
+      <select id="tier_${m.id}">
+        <option value="">—</option>
+        ${TIERS.map(t => `<option value="${t}" ${existing?.[m.id]===t?'selected':''}>${t}</option>`).join('')}
+      </select>
+    </div>
+  `).join('');
+}
+
+function renderPlayersTable() {
+  const players = getPlayers();
+  const tbl = document.getElementById('playersTable');
+  if (!players.length) {
+    tbl.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--muted)">No players yet. Add one above.</div>';
+    return;
+  }
+  tbl.innerHTML = `<table>
+    <thead><tr>
+      <th>Skin</th><th>IGN</th><th>Region</th><th>Type</th><th>Tiers</th><th>Points</th><th>Actions</th>
+    </tr></thead>
+    <tbody>${players.map(p => `
+      <tr>
+        <td><img class="skin-preview" src="${getSkinUrl(p)}" onerror="this.src='https://mc-heads.net/avatar/Steve/48'" alt="${p.ign}"></td>
+        <td><strong>${p.ign}</strong>${p.premium?'<span style="color:var(--gold);font-size:.7rem;margin-left:.3rem">★ Premium</span>':''}</td>
+        <td>${p.region||'AS'}</td>
+        <td>${p.type||'Java'}</td>
+        <td style="font-size:.72rem">${MODES.map(m=>p.tiers?.[m.id]?`<span style="color:${TIER_COLORS[p.tiers[m.id]]};margin-right:.2rem">${m.name.slice(0,3)}:${p.tiers[m.id]}</span>`:'').join('')||'—'}</td>
+        <td>${calcPoints(p)}</td>
+        <td><div class="action-btns">
+          <button class="btn-sm btn-edit" onclick="editPlayer('${p.id}')">Edit</button>
+          <button class="btn-sm btn-del" onclick="deletePlayer('${p.id}')">Del</button>
+        </div></td>
+      </tr>
+    `).join('')}</tbody>
+  </table>`;
+}
+
+function savePlayer() {
+  const id = document.getElementById('editPlayerId').value || Date.now().toString(36);
+  const ign = document.getElementById('pIgn').value.trim();
+  if (!ign) return alert('IGN is required');
+  const tiers = {};
+  MODES.forEach(m => { const v = document.getElementById('tier_'+m.id)?.value; if(v) tiers[m.id]=v; });
+  const skinUrl = document.getElementById('pSkinUrl').value.trim();
+  const premium = document.getElementById('pPremium').value === '1';
+  const player = {
+    id, ign,
+    region: document.getElementById('pRegion').value,
+    type: document.getElementById('pType').value,
+    title: document.getElementById('pTitle').value.trim() || 'Unranked',
+    premium,
+    skinUrl: skinUrl || (premium ? '' : ''),
+    tiers
+  };
+  const players = getPlayers();
+  const idx = players.findIndex(p => p.id === id);
+  if (idx >= 0) players[idx] = player; else players.push(player);
+  savePlayers(players);
+  cancelPlayerForm();
+  renderPlayersTable();
+  renderOverview();
+}
+
+function editPlayer(id) {
+  const p = getPlayers().find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('playerForm').style.display = 'block';
+  document.getElementById('playerFormTitle').textContent = 'Edit Player';
+  document.getElementById('editPlayerId').value = p.id;
+  document.getElementById('pIgn').value = p.ign;
+  document.getElementById('pRegion').value = p.region || 'AS';
+  document.getElementById('pType').value = p.type || 'Java';
+  document.getElementById('pTitle').value = p.title || '';
+  document.getElementById('pPremium').value = p.premium ? '1' : '0';
+  document.getElementById('pSkinUrl').value = p.skinUrl || '';
+  buildTierInputs(p.tiers);
+  document.getElementById('playerForm').scrollIntoView({ behavior:'smooth' });
+}
+
+function deletePlayer(id) {
+  if (!confirm('Delete this player?')) return;
+  savePlayers(getPlayers().filter(p => p.id !== id));
+  renderPlayersTable();
+  renderOverview();
+}
+
+function cancelPlayerForm() {
+  document.getElementById('playerForm').style.display = 'none';
+  document.getElementById('editPlayerId').value = '';
+  document.getElementById('pIgn').value = '';
+  document.getElementById('pSkinUrl').value = '';
+  buildTierInputs({});
+}
+
+// TESTERS
+function renderTestersTable() {
+  const testers = getTesters();
+  const tbl = document.getElementById('testersTable');
+  if (!testers.length) {
+    tbl.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--muted)">No testers yet.</div>';
+    return;
+  }
+  tbl.innerHTML = `<table>
+    <thead><tr><th>Skin</th><th>IGN</th><th>Role</th><th>Modes</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${testers.map(t => `
+      <tr>
+        <td><img class="skin-preview" src="${getSkinUrl(t)}" onerror="this.src='https://mc-heads.net/avatar/Steve/48'" alt="${t.ign}"></td>
+        <td><strong>${t.ign}</strong></td>
+        <td>${t.role||'Tester'}</td>
+        <td style="font-size:.75rem">${(t.modes||[]).join(', ')||'—'}</td>
+        <td><span style="color:${t.online?'var(--green)':'var(--muted)'};font-size:.8rem">${t.online?'● Online':'○ Offline'}</span></td>
+        <td><div class="action-btns">
+          <button class="btn-sm btn-edit" onclick="editTester('${t.id}')">Edit</button>
+          <button class="btn-sm btn-del" onclick="deleteTester('${t.id}')">Del</button>
+        </div></td>
+      </tr>
+    `).join('')}</tbody>
+  </table>`;
+}
+
+function saveTester() {
+  const id = document.getElementById('editTesterId').value || Date.now().toString(36);
+  const ign = document.getElementById('tIgn').value.trim();
+  if (!ign) return alert('IGN is required');
+  const tester = {
+    id, ign,
+    role: document.getElementById('tRole').value.trim() || 'Tester',
+    premium: document.getElementById('tPremium').value === '1',
+    skinUrl: document.getElementById('tSkinUrl').value.trim(),
+    online: document.getElementById('tOnline').value === '1',
+    modes: document.getElementById('tModes').value.split(',').map(s=>s.trim()).filter(Boolean)
+  };
+  const testers = getTesters();
+  const idx = testers.findIndex(t => t.id === id);
+  if (idx >= 0) testers[idx] = tester; else testers.push(tester);
+  saveTesters(testers);
+  cancelTesterForm();
+  renderTestersTable();
+  renderOverview();
+}
+
+function editTester(id) {
+  const t = getTesters().find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('testerForm').style.display = 'block';
+  document.getElementById('testerFormTitle').textContent = 'Edit Tester';
+  document.getElementById('editTesterId').value = t.id;
+  document.getElementById('tIgn').value = t.ign;
+  document.getElementById('tRole').value = t.role || '';
+  document.getElementById('tPremium').value = t.premium ? '1' : '0';
+  document.getElementById('tSkinUrl').value = t.skinUrl || '';
+  document.getElementById('tOnline').value = t.online ? '1' : '0';
+  document.getElementById('tModes').value = (t.modes||[]).join(', ');
+  document.getElementById('testerForm').scrollIntoView({ behavior:'smooth' });
+}
+
+function deleteTester(id) {
+  if (!confirm('Delete this tester?')) return;
+  saveTesters(getTesters().filter(t => t.id !== id));
+  renderTestersTable();
+  renderOverview();
+}
+
+function cancelTesterForm() {
+  document.getElementById('testerForm').style.display = 'none';
+  document.getElementById('editTesterId').value = '';
+  ['tIgn','tRole','tSkinUrl','tModes'].forEach(id => document.getElementById(id).value = '');
+}
+
+// ADMINS
+function renderAdminsTable() {
+  const admins = getAdmins();
+  document.getElementById('adminsTable').innerHTML = `<table>
+    <thead><tr><th>Username</th><th>Access</th><th>Actions</th></tr></thead>
+    <tbody>${admins.map((a,i) => `
+      <tr>
+        <td><strong>${a.user}</strong></td>
+        <td><span class="role-badge ${a.role==='full'?'role-full':'role-limited'}">${a.role==='full'?'Full Access':'Limited'}</span></td>
+        <td><div class="action-btns">
+          <button class="btn-sm btn-edit" onclick="editAdmin(${i})">Edit</button>
+          ${admins.length>1?`<button class="btn-sm btn-del" onclick="deleteAdmin(${i})">Del</button>`:''}
+        </div></td>
+      </tr>
+    `).join('')}</tbody>
+  </table>`;
+}
+
+function saveAdmin() {
+  const idx = document.getElementById('editAdminIdx').value;
+  const user = document.getElementById('aUser').value.trim();
+  const pass = document.getElementById('aPass').value;
+  const role = document.getElementById('aRole').value;
+  if (!user || !pass) return alert('Username and password required');
+  const admins = getAdmins();
+  const entry = { user, pass, role };
+  if (idx !== '') admins[parseInt(idx)] = entry; else admins.push(entry);
+  saveAdmins(admins);
+  cancelAdminForm();
+  renderAdminsTable();
+}
+
+function editAdmin(i) {
+  const a = getAdmins()[i];
+  document.getElementById('adminForm').style.display = 'block';
+  document.getElementById('adminFormTitle').textContent = 'Edit Admin';
+  document.getElementById('editAdminIdx').value = i;
+  document.getElementById('aUser').value = a.user;
+  document.getElementById('aPass').value = a.pass;
+  document.getElementById('aRole').value = a.role;
+}
+
+function deleteAdmin(i) {
+  if (!confirm('Delete this admin?')) return;
+  const admins = getAdmins();
+  admins.splice(i, 1);
+  saveAdmins(admins);
+  renderAdminsTable();
+}
+
+function cancelAdminForm() {
+  document.getElementById('adminForm').style.display = 'none';
+  document.getElementById('editAdminIdx').value = '';
+  ['aUser','aPass'].forEach(id => document.getElementById(id).value = '');
+}
+
+// SETTINGS
+function loadSettings() {
+  const s = getSettings();
+  document.getElementById('sDiscord').value = s.discordLink || '';
+  document.getElementById('sApply').value = s.discordApplyChannel || '';
+}
+
+function saveSettingsForm() {
+  saveSettings({
+    discordLink: document.getElementById('sDiscord').value.trim(),
+    discordApplyChannel: document.getElementById('sApply').value.trim()
+  });
+  alert('Settings saved!');
+}
+
+// INIT
+function initDash() {
+  buildTierInputs({});
+  renderOverview();
+}
+</script>
+</body>
+</html>
